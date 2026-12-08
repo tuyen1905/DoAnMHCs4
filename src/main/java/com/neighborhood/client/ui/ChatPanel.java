@@ -109,20 +109,8 @@ public class ChatPanel extends JPanel {
         titleBox.add(Box.createVerticalStrut(3));
         titleBox.add(lblSub);
 
-        JButton btnMeeting = new JButton("📹  Tạo phòng họp trực tuyến");
-        btnMeeting.setBackground(DARK_GREEN);
-        btnMeeting.setForeground(Color.WHITE);
-        btnMeeting.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnMeeting.setFocusPainted(false);
-        btnMeeting.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnMeeting.setPreferredSize(new Dimension(205, 38));
-        btnMeeting.addActionListener(e -> {
-            ClientSocketManager.getInstance().sendRequest(PacketProtocol.build(PacketProtocol.START_MEETING));
-            new MeetingRoomFrame().setVisible(true);
-        });
-
         header.add(titleBox, BorderLayout.WEST);
-        header.add(btnMeeting, BorderLayout.EAST);
+
         return header;
     }
 

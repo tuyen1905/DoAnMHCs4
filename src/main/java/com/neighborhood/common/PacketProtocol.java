@@ -42,6 +42,14 @@ public class PacketProtocol {
     public static final String JOIN_MEETING = "JOIN_MEETING";
     public static final String LEAVE_MEETING = "LEAVE_MEETING";
 
+    public static final String CREATE_SCHEDULE = "CREATE_SCHEDULE"; // CREATE_SCHEDULE|yyyy-MM-dd|time|format|title|agenda
+    public static final String GET_SCHEDULES = "GET_SCHEDULES";     // GET_SCHEDULES|year|month
+    public static final String SCHEDULES_RES = "SCHEDULES_RES";     // SCHEDULES_RES|rows
+
+    public static final String END_MEETING = "END_MEETING";         // END_MEETING|roomId
+    public static final String GET_MEETINGS = "GET_MEETINGS";       // GET_MEETINGS
+    public static final String MEETINGS_RES = "MEETINGS_RES";       // MEETINGS_RES|rows
+    public static final String GET_ALL_SCHEDULES = "GET_ALL_SCHEDULES"; // GET_ALL_SCHEDULES
     public static String build(String... parts) {
         return String.join(SEP, parts);
     }

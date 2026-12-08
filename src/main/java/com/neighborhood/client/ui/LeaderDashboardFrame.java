@@ -28,7 +28,9 @@ public class LeaderDashboardFrame extends JFrame {
     // CardLayout nội dung chính
     private CardLayout contentCardLayout;
     private JPanel contentCardPanel;
-    private JButton btnNavHouseholds, btnNavChat;
+    private JButton btnNavHouseholds, btnNavChat, btnNavSchedule, btnNavMeeting;
+    private MeetingSchedulePanel schedulePanel;
+    private LeaderMeetingPanel meetingPanel;
 
     // 4 thẻ KPI thống kê
     private JLabel lblKpiHouseholds, lblKpiCitizens, lblKpiNvqs, lblKpiPoor;
@@ -82,6 +84,10 @@ public class LeaderDashboardFrame extends JFrame {
         contentCardPanel.add(createHouseholdManagementView(), "MANAGE");
         chatPanel = new ChatPanel();
         contentCardPanel.add(chatPanel, "CHAT");
+        schedulePanel = new MeetingSchedulePanel();
+        contentCardPanel.add(schedulePanel, "SCHEDULE");
+        meetingPanel = new LeaderMeetingPanel();
+        contentCardPanel.add(meetingPanel, "MEETING");
 
         root.add(contentCardPanel, BorderLayout.CENTER);
         setContentPane(root);
@@ -121,7 +127,7 @@ public class LeaderDashboardFrame extends JFrame {
         logoHeader.add(iconBox);
         logoHeader.add(brandText);
 
-        // Danh sách Menu điều hướng (Chỉ giữ lại Hộ khẩu & Dân cư và Giao tiếp cộng đồng)
+        // Danh sách Menu điều hướng
         JPanel menuList = new JPanel();
         menuList.setLayout(new BoxLayout(menuList, BoxLayout.Y_AXIS));
         menuList.setOpaque(false);
@@ -129,10 +135,16 @@ public class LeaderDashboardFrame extends JFrame {
 
         btnNavHouseholds = createNavButton("👥  Hộ khẩu & Dân cư", true);
         btnNavChat = createNavButton("💬  Giao tiếp cộng đồng", false);
+        btnNavSchedule = createNavButton("📅  Đặt lịch họp", false);
+        btnNavMeeting = createNavButton("📹  Họp tổ dân phố", false);
 
         menuList.add(btnNavHouseholds);
         menuList.add(Box.createVerticalStrut(6));
         menuList.add(btnNavChat);
+        menuList.add(Box.createVerticalStrut(6));
+        menuList.add(btnNavSchedule);
+        menuList.add(Box.createVerticalStrut(6));
+        menuList.add(btnNavMeeting);
 
         // Thẻ thông tin Tổ trưởng ở góc dưới
         JPanel bottomUserBox = new JPanel(new BorderLayout());
@@ -182,6 +194,16 @@ public class LeaderDashboardFrame extends JFrame {
             setActiveNav(btnNavChat);
             contentCardLayout.show(contentCardPanel, "CHAT");
         });
+        btnNavSchedule.addActionListener(e -> {
+            setActiveNav(btnNavSchedule);
+            contentCardLayout.show(contentCardPanel, "SCHEDULE");
+            schedulePanel.loadMonthSchedules();
+        });
+        btnNavMeeting.addActionListener(e -> {
+            setActiveNav(btnNavMeeting);
+            contentCardLayout.show(contentCardPanel, "MEETING");
+            meetingPanel.loadMeetings();
+        });
 
         return sidebar;
     }
@@ -214,7 +236,7 @@ public class LeaderDashboardFrame extends JFrame {
     }
 
     private void setActiveNav(JButton activeBtn) {
-        for (JButton b : new JButton[]{btnNavHouseholds, btnNavChat}) {
+        for (JButton b : new JButton[]{btnNavHouseholds, btnNavChat, btnNavSchedule, btnNavMeeting}) {
             styleNavButton(b, b == activeBtn);
         }
     }
@@ -225,7 +247,7 @@ public class LeaderDashboardFrame extends JFrame {
         main.setBackground(MAIN_BG);
         main.setBorder(new EmptyBorder(20, 24, 20, 24));
 
-        // --- Header tiêu đề + Nút Tạo phòng họp ---
+        // --- Header tiêu đề ---
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
 
@@ -242,17 +264,7 @@ public class LeaderDashboardFrame extends JFrame {
         titleBox.add(Box.createVerticalStrut(3));
         titleBox.add(lblSub);
 
-        JButton btnMeeting = new JButton("📹  Tạo phòng họp trực tuyến");
-        btnMeeting.setBackground(DARK_GREEN);
-        btnMeeting.setForeground(Color.WHITE);
-        btnMeeting.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnMeeting.setFocusPainted(false);
-        btnMeeting.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnMeeting.setPreferredSize(new Dimension(205, 38));
-        btnMeeting.addActionListener(e -> openOnlineMeeting());
-
         header.add(titleBox, BorderLayout.WEST);
-        header.add(btnMeeting, BorderLayout.EAST);
 
         // --- Khối trên: 4 Thẻ KPI + Thanh bộ lọc ---
         JPanel topControls = new JPanel();
@@ -489,6 +501,8 @@ public class LeaderDashboardFrame extends JFrame {
         client.sendRequest(PacketProtocol.build(PacketProtocol.FILTER_DATA, "NVQS"));
         client.sendRequest(PacketProtocol.build(PacketProtocol.FILTER_DATA, "POOR"));
         client.sendRequest(PacketProtocol.build(PacketProtocol.FILTER_DATA, "ALL_HOUSEHOLDS"));
+        schedulePanel.loadMonthSchedules();
+        meetingPanel.loadMeetings();
     }
 
     private void applyFilter(String filterCode, JButton activePill) {
@@ -499,16 +513,20 @@ public class LeaderDashboardFrame extends JFrame {
         ClientSocketManager.getInstance().sendRequest(PacketProtocol.build(PacketProtocol.FILTER_DATA, filterCode));
     }
 
-    private void openOnlineMeeting() {
-        ClientSocketManager.getInstance().sendRequest(PacketProtocol.build(PacketProtocol.START_MEETING));
-        new MeetingRoomFrame().setVisible(true);
-    }
-
     private void setupServerListener() {
         ClientSocketManager.getInstance().setMessageListener(raw -> {
             String[] parts = PacketProtocol.parse(raw);
             switch (parts[0]) {
                 case PacketProtocol.DATA_RES -> handleDataResponse(parts[1], parts.length > 2 ? parts[2] : "");
+                case PacketProtocol.ACTION_RES -> SwingUtilities.invokeLater(() -> {
+                    JOptionPane.showMessageDialog(this, parts[2]);
+                });
+                case PacketProtocol.SCHEDULES_RES -> {
+                    schedulePanel.updateSchedulesFromServer(parts.length > 1 ? parts[1] : "");
+                }
+                case PacketProtocol.MEETINGS_RES -> {
+                    meetingPanel.updateRoomsList(parts.length > 1 ? parts[1] : "");
+                }
                 case PacketProtocol.ONLINE_LIST -> chatPanel.updateOnlineUsers(parts.length > 1 ? parts[1] : "");
                 case PacketProtocol.CHAT_GROUP -> chatPanel.appendIncomingMessage("NHÓM CHUNG TỔ DÂN PHỐ",
                         "[" + parts[2] + "] " + parts[1] + ": " + parts[3], null);
@@ -531,7 +549,6 @@ public class LeaderDashboardFrame extends JFrame {
                 case PacketProtocol.SEARCH_USERS_RES -> {
                     chatPanel.updateSearchUserResults(parts.length > 1 ? parts[1] : "");
                 }
-
                 case PacketProtocol.FORCE_BAN -> SwingUtilities.invokeLater(() -> {
                     JOptionPane.showMessageDialog(this, parts[1], "Thông báo từ Server", JOptionPane.ERROR_MESSAGE);
                     System.exit(0);

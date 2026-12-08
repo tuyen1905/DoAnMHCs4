@@ -31,7 +31,7 @@ public class ResidentDashboardFrame extends JFrame {
     // Điều hướng CardLayout
     private CardLayout contentCardLayout;
     private JPanel contentCardPanel;
-    private JButton btnNavFamily, btnNavChat, btnNavMeeting;
+    private JButton btnNavFamily, btnNavChat, btnNavNoticeMeeting;
 
     // Thẻ thông tin hộ khẩu 4 cột
     private JLabel lblInfoHouseholdId, lblInfoHeadName, lblInfoAddress, lblInfoStatusBadge;
@@ -46,8 +46,9 @@ public class ResidentDashboardFrame extends JFrame {
     private JTextField txtQuickFullName, txtQuickEducation, txtQuickOccupation;
     private Citizen selectedCitizenForQuickEdit;
 
-    // Panel Giao tiếp cộng đồng
+    // Panel Giao tiếp cộng đồng & Panel Thông báo / Cuộc họp
     private ChatPanel chatPanel;
+    private ResidentNoticeMeetingPanel noticeMeetingPanel;
 
     public ResidentDashboardFrame() {
         ClientSocketManager client = ClientSocketManager.getInstance();
@@ -63,6 +64,7 @@ public class ResidentDashboardFrame extends JFrame {
         setupServerListener();
         chatPanel.reloadInitialHistory();
         loadFamilyData();
+        noticeMeetingPanel.reloadData();
     }
 
     private void initUI() {
@@ -76,6 +78,8 @@ public class ResidentDashboardFrame extends JFrame {
         contentCardPanel.add(createHouseholdView(), "FAMILY");
         chatPanel = new ChatPanel();
         contentCardPanel.add(chatPanel, "CHAT");
+        noticeMeetingPanel = new ResidentNoticeMeetingPanel();
+        contentCardPanel.add(noticeMeetingPanel, "NOTICE_MEETING");
 
         root.add(contentCardPanel, BorderLayout.CENTER);
         setContentPane(root);
@@ -115,7 +119,7 @@ public class ResidentDashboardFrame extends JFrame {
         logoHeader.add(iconBox);
         logoHeader.add(brandText);
 
-        // Menu điều hướng 3 mục giống thiết kế
+        // Menu điều hướng 3 mục
         JPanel menuList = new JPanel();
         menuList.setLayout(new BoxLayout(menuList, BoxLayout.Y_AXIS));
         menuList.setOpaque(false);
@@ -123,13 +127,13 @@ public class ResidentDashboardFrame extends JFrame {
 
         btnNavFamily = createNavButton("🏠  Hộ khẩu gia đình tôi", true);
         btnNavChat = createNavButton("💬  Giao tiếp cộng đồng", false);
-        btnNavMeeting = createNavButton("📹  Họp tổ dân phố", false);
+        btnNavNoticeMeeting = createNavButton("🔔  Thông báo & Cuộc họp", false);
 
         menuList.add(btnNavFamily);
         menuList.add(Box.createVerticalStrut(6));
         menuList.add(btnNavChat);
         menuList.add(Box.createVerticalStrut(6));
-        menuList.add(btnNavMeeting);
+        menuList.add(btnNavNoticeMeeting);
 
         // Thẻ thông tin Cư dân + Nút Đăng xuất ở góc dưới
         JPanel bottomUserBox = new JPanel(new BorderLayout(0, 8));
@@ -193,7 +197,11 @@ public class ResidentDashboardFrame extends JFrame {
             setActiveNav(btnNavChat);
             contentCardLayout.show(contentCardPanel, "CHAT");
         });
-        btnNavMeeting.addActionListener(e -> openOnlineMeeting());
+        btnNavNoticeMeeting.addActionListener(e -> {
+            setActiveNav(btnNavNoticeMeeting);
+            contentCardLayout.show(contentCardPanel, "NOTICE_MEETING");
+            noticeMeetingPanel.reloadData();
+        });
 
         return sidebar;
     }
@@ -226,7 +234,7 @@ public class ResidentDashboardFrame extends JFrame {
     }
 
     private void setActiveNav(JButton activeBtn) {
-        for (JButton b : new JButton[]{btnNavFamily, btnNavChat, btnNavMeeting}) {
+        for (JButton b : new JButton[]{btnNavFamily, btnNavChat, btnNavNoticeMeeting}) {
             styleNavButton(b, b == activeBtn);
         }
     }
@@ -237,7 +245,7 @@ public class ResidentDashboardFrame extends JFrame {
         main.setBackground(MAIN_BG);
         main.setBorder(new EmptyBorder(20, 26, 20, 26));
 
-        // --- Header tiêu đề + Nút Tham gia họp trực tuyến ---
+        // --- Header tiêu đề ---
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
 
@@ -254,21 +262,25 @@ public class ResidentDashboardFrame extends JFrame {
         titleBox.add(Box.createVerticalStrut(3));
         titleBox.add(lblSub);
 
-        JButton btnJoinMeeting = new JButton("📹  Tham gia họp trực tuyến");
-        btnJoinMeeting.setBackground(Color.WHITE);
-        btnJoinMeeting.setForeground(TEXT_DARK);
-        btnJoinMeeting.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnJoinMeeting.setFocusPainted(false);
-        btnJoinMeeting.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnJoinMeeting.setPreferredSize(new Dimension(210, 38));
-        btnJoinMeeting.setBorder(BorderFactory.createCompoundBorder(
+        JButton btnViewMeetings = new JButton("🔔  Xem lịch & Phòng họp");
+        btnViewMeetings.setBackground(Color.WHITE);
+        btnViewMeetings.setForeground(TEXT_DARK);
+        btnViewMeetings.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnViewMeetings.setFocusPainted(false);
+        btnViewMeetings.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnViewMeetings.setPreferredSize(new Dimension(200, 38));
+        btnViewMeetings.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BORDER_GRAY, 1, true),
                 new EmptyBorder(6, 14, 6, 14)
         ));
-        btnJoinMeeting.addActionListener(e -> openOnlineMeeting());
+        btnViewMeetings.addActionListener(e -> {
+            setActiveNav(btnNavNoticeMeeting);
+            contentCardLayout.show(contentCardPanel, "NOTICE_MEETING");
+            noticeMeetingPanel.reloadData();
+        });
 
         header.add(titleBox, BorderLayout.WEST);
-        header.add(btnJoinMeeting, BorderLayout.EAST);
+        header.add(btnViewMeetings, BorderLayout.EAST);
 
         // --- Vùng nội dung trung tâm ---
         JPanel body = new JPanel();
@@ -554,10 +566,6 @@ public class ResidentDashboardFrame extends JFrame {
         ));
     }
 
-    private void openOnlineMeeting() {
-        new MeetingRoomFrame().setVisible(true);
-    }
-
     private void handleLogout() {
         int confirm = JOptionPane.showConfirmDialog(
                 this,
@@ -622,6 +630,12 @@ public class ResidentDashboardFrame extends JFrame {
                     JOptionPane.showMessageDialog(this, parts[2]);
                     if ("OK".equals(parts[1])) loadFamilyData();
                 });
+                case PacketProtocol.MEETINGS_RES -> {
+                    noticeMeetingPanel.updateRoomsList(parts.length > 1 ? parts[1] : "");
+                }
+                case PacketProtocol.SCHEDULES_RES -> {
+                    noticeMeetingPanel.updateSchedulesList(parts.length > 1 ? parts[1] : "");
+                }
                 case PacketProtocol.ONLINE_LIST -> chatPanel.updateOnlineUsers(parts.length > 1 ? parts[1] : "");
                 case PacketProtocol.CHAT_GROUP -> chatPanel.appendIncomingMessage("NHÓM CHUNG TỔ DÂN PHỐ",
                         "[" + parts[2] + "] " + parts[1] + ": " + parts[3], null);
@@ -645,8 +659,10 @@ public class ResidentDashboardFrame extends JFrame {
                     chatPanel.updateSearchUserResults(parts.length > 1 ? parts[1] : "");
                 }
                 case PacketProtocol.START_MEETING -> SwingUtilities.invokeLater(() -> {
+                    noticeMeetingPanel.reloadData();
+                    String roomTitle = parts.length > 2 ? parts[2] : "Họp tổ dân phố";
                     int choice = JOptionPane.showConfirmDialog(this,
-                            "Tổ trưởng (" + parts[1] + ") vừa mở phòng họp trực tuyến. Bạn có muốn tham gia ngay?",
+                            "Tổ trưởng (" + parts[1] + ") vừa mở phòng họp \"" + roomTitle + "\". Bạn có muốn tham gia ngay?",
                             "Thông báo họp tổ dân phố", JOptionPane.YES_NO_OPTION);
                     if (choice == JOptionPane.YES_OPTION) {
                         new MeetingRoomFrame().setVisible(true);

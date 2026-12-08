@@ -11,7 +11,16 @@ CREATE TABLE households (
     economic_status ENUM('Bình thường', 'Cận nghèo', 'Nghèo') DEFAULT 'Bình thường',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-
+CREATE TABLE IF NOT EXISTS meeting_schedules (
+    schedule_id INT AUTO_INCREMENT PRIMARY KEY,
+    meeting_date DATE NOT NULL,
+    start_time VARCHAR(20) NOT NULL,
+    meeting_format VARCHAR(100) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    agenda TEXT,
+    created_by VARCHAR(100),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
 -- 2. Bảng Nhân khẩu
 CREATE TABLE citizens (
     citizen_id VARCHAR(20) PRIMARY KEY,
@@ -36,7 +45,14 @@ CREATE TABLE users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (household_id) REFERENCES households(household_id) ON DELETE SET NULL
 );
-
+CREATE TABLE IF NOT EXISTS meeting_rooms (
+    room_id INT AUTO_INCREMENT PRIMARY KEY,
+    room_name VARCHAR(255) NOT NULL,
+    host_username VARCHAR(100) NOT NULL,
+    status ENUM('ACTIVE', 'ENDED') NOT NULL DEFAULT 'ACTIVE',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    ended_at DATETIME NULL
+);
 -- 4. Bảng Nhật ký đăng nhập / đăng xuất
 CREATE TABLE access_logs (
     log_id INT PRIMARY KEY AUTO_INCREMENT,
@@ -86,3 +102,4 @@ ADD COLUMN sent_time VARCHAR(20) NULL;
 
 ALTER TABLE messages
 MODIFY COLUMN msg_type ENUM('PRIVATE','GROUP','VOICE','IMAGE','FILE','TEXT') NOT NULL DEFAULT 'PRIVATE';
+

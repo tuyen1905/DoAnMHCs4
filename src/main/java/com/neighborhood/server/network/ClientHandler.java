@@ -23,6 +23,7 @@ public class ClientHandler extends Thread {
     private final CitizenDAO citizenDAO = new CitizenDAO();
     private final AccessLogDAO logDAO = new AccessLogDAO();
     private final MessageDAO messageDAO = new MessageDAO();
+    private final MeetingScheduleDAO scheduleDAO = new MeetingScheduleDAO();
 
     public ClientHandler(Socket socket, MultiThreadTCPServer server) {
         this.socket = socket;
@@ -102,6 +103,37 @@ public class ClientHandler extends Thread {
                 String householdId = parts[1];
                 List<Citizen> list = citizenDAO.getByHouseholdId(householdId);
                 sendMessage(PacketProtocol.build(PacketProtocol.DATA_RES, "FAMILY_MEMBERS", serializeCitizens(list)));
+            }
+
+            case PacketProtocol.GET_SCHEDULES -> {
+                int year = Integer.parseInt(parts[1]);
+                int month = Integer.parseInt(parts[2]);
+                String rows = scheduleDAO.getSchedulesByMonth(year, month);
+                sendMessage(PacketProtocol.build(PacketProtocol.SCHEDULES_RES, rows));
+            }
+
+            case PacketProtocol.CREATE_SCHEDULE -> {
+                String creator = currentUser.getUsername();
+                String dateStr = parts[1]; // yyyy-MM-dd
+                String startTime = parts[2];
+                String format = parts[3];
+                String title = parts[4];
+                String agenda = parts.length > 5 ? parts[5] : "";
+
+                boolean ok = scheduleDAO.insertSchedule(dateStr, startTime, format, title, agenda, creator);
+                if (ok) {
+                    // Tự động gửi thông báo vào nhóm chung Tổ dân phố cho bà con nắm lịch
+                    String notifyMsg = "📅 THÔNG BÁO LỊCH HỌP MỚI: \"" + title + "\" vào lúc " + startTime + " ngày " + dateStr + " (" + format + ").";
+                    String nowTime = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
+                    messageDAO.saveRichMessage(creator, null, "GROUP", notifyMsg, null, null, nowTime);
+                    server.broadcastAll(PacketProtocol.build(PacketProtocol.CHAT_GROUP, creator, nowTime, notifyMsg));
+
+                    String[] ymd = dateStr.split("-");
+                    String updatedRows = scheduleDAO.getSchedulesByMonth(Integer.parseInt(ymd[0]), Integer.parseInt(ymd[1]));
+                    server.broadcastAll(PacketProtocol.build(PacketProtocol.SCHEDULES_RES, updatedRows));
+                }
+                sendMessage(PacketProtocol.build(PacketProtocol.ACTION_RES, ok ? "OK" : "ERR",
+                        ok ? "Đã lên lịch họp và gửi thông báo tới toàn tổ dân phố!" : "Lỗi lưu lịch họp!"));
             }
 
             case PacketProtocol.FILTER_DATA -> {
@@ -226,7 +258,28 @@ public class ClientHandler extends Thread {
 
             case PacketProtocol.START_MEETING -> {
                 String host = currentUser.getUsername();
-                server.broadcastAll(PacketProtocol.build(PacketProtocol.START_MEETING, host));
+                String roomName = (parts.length > 1 && !parts[1].trim().isEmpty())
+                        ? parts[1].trim()
+                        : ("Phòng họp Tổ dân phố — " + host);
+                int roomId = scheduleDAO.createRoom(roomName, host);
+                server.broadcastAll(PacketProtocol.build(PacketProtocol.START_MEETING, host, roomName, String.valueOf(roomId)));
+                server.broadcastAll(PacketProtocol.build(PacketProtocol.MEETINGS_RES, scheduleDAO.getAllRooms()));
+            }
+
+            case PacketProtocol.END_MEETING -> {
+                if (parts.length > 1) {
+                    int roomId = Integer.parseInt(parts[1]);
+                    scheduleDAO.endRoom(roomId);
+                    server.broadcastAll(PacketProtocol.build(PacketProtocol.MEETINGS_RES, scheduleDAO.getAllRooms()));
+                }
+            }
+
+            case PacketProtocol.GET_MEETINGS -> {
+                sendMessage(PacketProtocol.build(PacketProtocol.MEETINGS_RES, scheduleDAO.getAllRooms()));
+            }
+
+            case PacketProtocol.GET_ALL_SCHEDULES -> {
+                sendMessage(PacketProtocol.build(PacketProtocol.SCHEDULES_RES, scheduleDAO.getAllSchedules()));
             }
 
             case PacketProtocol.LEAVE_MEETING -> {
