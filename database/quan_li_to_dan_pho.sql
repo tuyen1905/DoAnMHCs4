@@ -75,7 +75,57 @@ CREATE TABLE messages (
     FOREIGN KEY (sender_id) REFERENCES users(user_id) ON DELETE CASCADE,
     FOREIGN KEY (receiver_id) REFERENCES users(user_id) ON DELETE SET NULL
 );
+-- 1. Bảng lưu hồ sơ đăng ký Tạm trú / Tạm vắng
+CREATE TABLE IF NOT EXISTS residence_registrations (
+    reg_id INT AUTO_INCREMENT PRIMARY KEY,
+    household_id VARCHAR(20) NOT NULL,
+    reg_type ENUM('TAM_TRU', 'TAM_VANG') NOT NULL,
+    full_name VARCHAR(120) NOT NULL,
+    citizen_id VARCHAR(20) NOT NULL,
+    dob VARCHAR(20) NOT NULL,
+    from_date VARCHAR(20) NOT NULL,
+    to_date VARCHAR(20) NOT NULL,
+    address_detail VARCHAR(255) NOT NULL,
+    reason TEXT,
+    status ENUM('PENDING', 'APPROVED', 'REJECTED') NOT NULL DEFAULT 'PENDING',
+    leader_note VARCHAR(255) NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
 
+-- 2. Bảng lưu tin nhắn ghim quan trọng trong Nhóm chung
+CREATE TABLE IF NOT EXISTS pinned_messages (
+    pin_id INT AUTO_INCREMENT PRIMARY KEY,
+    pinned_by VARCHAR(100) NOT NULL,
+    content TEXT NOT NULL,
+    pinned_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 3. Bảng Khảo sát & Biểu quyết ý kiến
+CREATE TABLE IF NOT EXISTS community_polls (
+    poll_id INT AUTO_INCREMENT PRIMARY KEY,
+    question VARCHAR(255) NOT NULL,
+    created_by VARCHAR(100) NOT NULL,
+    status ENUM('OPEN', 'CLOSED') NOT NULL DEFAULT 'OPEN',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS poll_options (
+    option_id INT AUTO_INCREMENT PRIMARY KEY,
+    poll_id INT NOT NULL,
+    option_text VARCHAR(255) NOT NULL,
+    FOREIGN KEY (poll_id) REFERENCES community_polls(poll_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS poll_votes (
+    vote_id INT AUTO_INCREMENT PRIMARY KEY,
+    poll_id INT NOT NULL,
+    option_id INT NOT NULL,
+    username VARCHAR(100) NOT NULL,
+    voted_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_user_poll (poll_id, username),
+    FOREIGN KEY (poll_id) REFERENCES community_polls(poll_id) ON DELETE CASCADE,
+    FOREIGN KEY (option_id) REFERENCES poll_options(option_id) ON DELETE CASCADE
+);
 -- DỮ LIỆU MẪU KIỂM THỬ
 INSERT INTO households (household_id, head_name, address, economic_status) VALUES
 ('HK001', 'Nguyễn Văn Hùng', 'Số 12, Tổ 5, Phường Hòa Cường', 'Bình thường'),

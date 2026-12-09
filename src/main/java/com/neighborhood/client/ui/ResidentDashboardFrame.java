@@ -31,7 +31,7 @@ public class ResidentDashboardFrame extends JFrame {
     // Điều hướng CardLayout
     private CardLayout contentCardLayout;
     private JPanel contentCardPanel;
-    private JButton btnNavFamily, btnNavChat, btnNavNoticeMeeting;
+    private JButton btnNavFamily, btnNavResidence, btnNavPolls, btnNavChat, btnNavNoticeMeeting;
 
     // Thẻ thông tin hộ khẩu 4 cột
     private JLabel lblInfoHouseholdId, lblInfoHeadName, lblInfoAddress, lblInfoStatusBadge;
@@ -46,7 +46,9 @@ public class ResidentDashboardFrame extends JFrame {
     private JTextField txtQuickFullName, txtQuickEducation, txtQuickOccupation;
     private Citizen selectedCitizenForQuickEdit;
 
-    // Panel Giao tiếp cộng đồng & Panel Thông báo / Cuộc họp
+    // Các Panel chức năng
+    private ResidencePanel residencePanel;
+    private PollPanel pollPanel;
     private ChatPanel chatPanel;
     private ResidentNoticeMeetingPanel noticeMeetingPanel;
 
@@ -65,6 +67,8 @@ public class ResidentDashboardFrame extends JFrame {
         chatPanel.reloadInitialHistory();
         loadFamilyData();
         noticeMeetingPanel.reloadData();
+        residencePanel.reloadData();
+        pollPanel.reloadPolls();
     }
 
     private void initUI() {
@@ -76,6 +80,10 @@ public class ResidentDashboardFrame extends JFrame {
         contentCardPanel.setBackground(MAIN_BG);
 
         contentCardPanel.add(createHouseholdView(), "FAMILY");
+        residencePanel = new ResidencePanel(false);
+        contentCardPanel.add(residencePanel, "RESIDENCE");
+        pollPanel = new PollPanel(false);
+        contentCardPanel.add(pollPanel, "POLLS");
         chatPanel = new ChatPanel();
         contentCardPanel.add(chatPanel, "CHAT");
         noticeMeetingPanel = new ResidentNoticeMeetingPanel();
@@ -119,17 +127,23 @@ public class ResidentDashboardFrame extends JFrame {
         logoHeader.add(iconBox);
         logoHeader.add(brandText);
 
-        // Menu điều hướng 3 mục
+        // Menu điều hướng
         JPanel menuList = new JPanel();
         menuList.setLayout(new BoxLayout(menuList, BoxLayout.Y_AXIS));
         menuList.setOpaque(false);
         menuList.setBorder(new EmptyBorder(10, 12, 10, 12));
 
         btnNavFamily = createNavButton("🏠  Hộ khẩu gia đình tôi", true);
+        btnNavResidence = createNavButton("📋  Tạm trú / Tạm vắng", false);
+        btnNavPolls = createNavButton("📊  Khảo sát ý kiến", false);
         btnNavChat = createNavButton("💬  Giao tiếp cộng đồng", false);
         btnNavNoticeMeeting = createNavButton("🔔  Thông báo & Cuộc họp", false);
 
         menuList.add(btnNavFamily);
+        menuList.add(Box.createVerticalStrut(6));
+        menuList.add(btnNavResidence);
+        menuList.add(Box.createVerticalStrut(6));
+        menuList.add(btnNavPolls);
         menuList.add(Box.createVerticalStrut(6));
         menuList.add(btnNavChat);
         menuList.add(Box.createVerticalStrut(6));
@@ -193,6 +207,16 @@ public class ResidentDashboardFrame extends JFrame {
             contentCardLayout.show(contentCardPanel, "FAMILY");
             loadFamilyData();
         });
+        btnNavResidence.addActionListener(e -> {
+            setActiveNav(btnNavResidence);
+            contentCardLayout.show(contentCardPanel, "RESIDENCE");
+            residencePanel.reloadData();
+        });
+        btnNavPolls.addActionListener(e -> {
+            setActiveNav(btnNavPolls);
+            contentCardLayout.show(contentCardPanel, "POLLS");
+            pollPanel.reloadPolls();
+        });
         btnNavChat.addActionListener(e -> {
             setActiveNav(btnNavChat);
             contentCardLayout.show(contentCardPanel, "CHAT");
@@ -234,7 +258,7 @@ public class ResidentDashboardFrame extends JFrame {
     }
 
     private void setActiveNav(JButton activeBtn) {
-        for (JButton b : new JButton[]{btnNavFamily, btnNavChat, btnNavNoticeMeeting}) {
+        for (JButton b : new JButton[]{btnNavFamily, btnNavResidence, btnNavPolls, btnNavChat, btnNavNoticeMeeting}) {
             styleNavButton(b, b == activeBtn);
         }
     }
@@ -630,6 +654,19 @@ public class ResidentDashboardFrame extends JFrame {
                     JOptionPane.showMessageDialog(this, parts[2]);
                     if ("OK".equals(parts[1])) loadFamilyData();
                 });
+                case PacketProtocol.RESIDENCES_RES -> {
+                    residencePanel.updateResidences(parts.length > 1 ? parts[1] : "");
+                }
+                case PacketProtocol.POLLS_RES -> {
+                    pollPanel.updatePolls(parts.length > 1 ? parts[1] : "");
+                }
+                case PacketProtocol.PINNED_RES -> {
+                    chatPanel.updatePinnedBanner(
+                            parts.length > 1 ? parts[1] : "",
+                            parts.length > 2 ? parts[2] : "",
+                            parts.length > 3 ? parts[3] : ""
+                    );
+                }
                 case PacketProtocol.MEETINGS_RES -> {
                     noticeMeetingPanel.updateRoomsList(parts.length > 1 ? parts[1] : "");
                 }

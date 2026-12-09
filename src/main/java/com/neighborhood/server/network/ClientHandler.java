@@ -24,6 +24,7 @@ public class ClientHandler extends Thread {
     private final AccessLogDAO logDAO = new AccessLogDAO();
     private final MessageDAO messageDAO = new MessageDAO();
     private final MeetingScheduleDAO scheduleDAO = new MeetingScheduleDAO();
+    private final CommunityFeatureDAO featureDAO = new CommunityFeatureDAO();
 
     public ClientHandler(Socket socket, MultiThreadTCPServer server) {
         this.socket = socket;
@@ -286,6 +287,89 @@ public class ClientHandler extends Thread {
                 if (currentUser != null) {
                     server.getUdpRelay().removeParticipant(currentUser.getUsername());
                 }
+            }
+
+            // --- 1. TẠM TRÚ / TẠM VẮNG ---
+            case PacketProtocol.SUBMIT_RESIDENCE -> {
+                if (parts.length >= 10) {
+                    boolean ok = featureDAO.submitResidence(
+                            parts[1], parts[2], parts[3], parts[4], parts[5], parts[6], parts[7], parts[8], parts[9]
+                    );
+                    sendMessage(PacketProtocol.build(PacketProtocol.ACTION_RES, ok ? "OK" : "ERR",
+                            ok ? "Đã gửi tờ khai Tạm trú/Tạm vắng tới Tổ trưởng chờ phê duyệt!" : "Lỗi lưu tờ khai!"));
+                    if (ok) {
+                        server.broadcastAll(PacketProtocol.build(PacketProtocol.RESIDENCES_RES, featureDAO.getResidences("")));
+                    }
+                }
+            }
+
+            case PacketProtocol.GET_RESIDENCES -> {
+                String hkFilter = parts.length > 1 ? parts[1] : "";
+                sendMessage(PacketProtocol.build(PacketProtocol.RESIDENCES_RES, featureDAO.getResidences(hkFilter)));
+            }
+
+            case PacketProtocol.REVIEW_RESIDENCE -> {
+                if (parts.length >= 4) {
+                    int regId = Integer.parseInt(parts[1]);
+                    boolean ok = featureDAO.reviewResidence(regId, parts[2], parts[3]);
+                    sendMessage(PacketProtocol.build(PacketProtocol.ACTION_RES, ok ? "OK" : "ERR",
+                            ok ? "Đã cập nhật trạng thái duyệt hồ sơ!" : "Lỗi duyệt hồ sơ!"));
+                    if (ok) {
+                        server.broadcastAll(PacketProtocol.build(PacketProtocol.RESIDENCES_RES, featureDAO.getResidences("")));
+                    }
+                }
+            }
+
+            // --- 2. GHIM TIN NHẮN QUAN TRỌNG ---
+            case PacketProtocol.PIN_MESSAGE -> {
+                if (parts.length >= 2) {
+                    featureDAO.pinMessage(currentUser.getUsername(), parts[1]);
+                    String[] pin = featureDAO.getPinnedMessage();
+                    server.broadcastAll(PacketProtocol.build(PacketProtocol.PINNED_RES, pin[0], pin[1], pin[2]));
+                }
+            }
+
+            case PacketProtocol.UNPIN_MESSAGE -> {
+                featureDAO.unpinMessage();
+                server.broadcastAll(PacketProtocol.build(PacketProtocol.PINNED_RES, "", "", ""));
+            }
+
+            case PacketProtocol.GET_PINNED -> {
+                String[] pin = featureDAO.getPinnedMessage();
+                sendMessage(PacketProtocol.build(PacketProtocol.PINNED_RES, pin[0], pin[1], pin[2]));
+            }
+
+            // --- 3. KHẢO SÁT Ý KIẾN ---
+            case PacketProtocol.CREATE_POLL -> {
+                if (parts.length >= 3) {
+                    String[] opts = parts[2].split(";;");
+                    boolean ok = featureDAO.createPoll(parts[1], currentUser.getUsername(), opts);
+                    sendMessage(PacketProtocol.build(PacketProtocol.ACTION_RES, ok ? "OK" : "ERR",
+                            ok ? "Đã phát hành khảo sát ý kiến tới toàn Tổ dân phố!" : "Không thể tạo khảo sát!"));
+                    if (ok) {
+                        server.broadcastAll(PacketProtocol.build(PacketProtocol.POLLS_RES, featureDAO.getAllPolls(currentUser.getUsername())));
+                    }
+                }
+            }
+
+            case PacketProtocol.VOTE_POLL -> {
+                if (parts.length >= 3) {
+                    int pollId = Integer.parseInt(parts[1]);
+                    int optionId = Integer.parseInt(parts[2]);
+                    featureDAO.votePoll(pollId, optionId, currentUser.getUsername());
+                    sendMessage(PacketProtocol.build(PacketProtocol.POLLS_RES, featureDAO.getAllPolls(currentUser.getUsername())));
+                }
+            }
+
+            case PacketProtocol.CLOSE_POLL -> {
+                if (parts.length >= 2) {
+                    featureDAO.closePoll(Integer.parseInt(parts[1]));
+                    server.broadcastAll(PacketProtocol.build(PacketProtocol.POLLS_RES, featureDAO.getAllPolls(currentUser.getUsername())));
+                }
+            }
+
+            case PacketProtocol.GET_POLLS -> {
+                sendMessage(PacketProtocol.build(PacketProtocol.POLLS_RES, featureDAO.getAllPolls(currentUser.getUsername())));
             }
         }
     }

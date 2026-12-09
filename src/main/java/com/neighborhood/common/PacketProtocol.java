@@ -50,6 +50,26 @@ public class PacketProtocol {
     public static final String GET_MEETINGS = "GET_MEETINGS";       // GET_MEETINGS
     public static final String MEETINGS_RES = "MEETINGS_RES";       // MEETINGS_RES|rows
     public static final String GET_ALL_SCHEDULES = "GET_ALL_SCHEDULES"; // GET_ALL_SCHEDULES
+
+    // --- 1. Tạm trú / Tạm vắng ---
+    public static final String SUBMIT_RESIDENCE = "SUBMIT_RESIDENCE"; // SUBMIT_RESIDENCE|hkId|type|fullName|cccd|dob|fromDate|toDate|addr|reason
+    public static final String GET_RESIDENCES = "GET_RESIDENCES";     // GET_RESIDENCES|hkId (rỗng = lấy tất cả cho Tổ trưởng)
+    public static final String RESIDENCES_RES = "RESIDENCES_RES";     // RESIDENCES_RES|rows
+    public static final String REVIEW_RESIDENCE = "REVIEW_RESIDENCE"; // REVIEW_RESIDENCE|regId|APPROVED/REJECTED|note
+
+    // --- 2. Ghim tin nhắn quan trọng ---
+    public static final String PIN_MESSAGE = "PIN_MESSAGE";           // PIN_MESSAGE|content
+    public static final String UNPIN_MESSAGE = "UNPIN_MESSAGE";       // UNPIN_MESSAGE
+    public static final String GET_PINNED = "GET_PINNED";             // GET_PINNED
+    public static final String PINNED_RES = "PINNED_RES";             // PINNED_RES|pinnedBy|content|pinnedAt
+
+    // --- 3. Khảo sát ý kiến ---
+    public static final String CREATE_POLL = "CREATE_POLL";           // CREATE_POLL|question|opt1;;opt2;;opt3
+    public static final String VOTE_POLL = "VOTE_POLL";               // VOTE_POLL|pollId|optionId
+    public static final String CLOSE_POLL = "CLOSE_POLL";             // CLOSE_POLL|pollId
+    public static final String GET_POLLS = "GET_POLLS";               // GET_POLLS
+    public static final String POLLS_RES = "POLLS_RES";               // POLLS_RES|rows
+
     public static String build(String... parts) {
         return String.join(SEP, parts);
     }

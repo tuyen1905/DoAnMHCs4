@@ -28,9 +28,11 @@ public class LeaderDashboardFrame extends JFrame {
     // CardLayout nội dung chính
     private CardLayout contentCardLayout;
     private JPanel contentCardPanel;
-    private JButton btnNavHouseholds, btnNavChat, btnNavSchedule, btnNavMeeting;
+    private JButton btnNavHouseholds, btnNavResidence, btnNavPolls, btnNavChat, btnNavSchedule, btnNavMeeting;
     private MeetingSchedulePanel schedulePanel;
     private LeaderMeetingPanel meetingPanel;
+    private ResidencePanel residencePanel;
+    private PollPanel pollPanel;
 
     // 4 thẻ KPI thống kê
     private JLabel lblKpiHouseholds, lblKpiCitizens, lblKpiNvqs, lblKpiPoor;
@@ -82,6 +84,10 @@ public class LeaderDashboardFrame extends JFrame {
         contentCardPanel.setBackground(MAIN_BG);
 
         contentCardPanel.add(createHouseholdManagementView(), "MANAGE");
+        residencePanel = new ResidencePanel(true);
+        contentCardPanel.add(residencePanel, "RESIDENCE");
+        pollPanel = new PollPanel(true);
+        contentCardPanel.add(pollPanel, "POLLS");
         chatPanel = new ChatPanel();
         contentCardPanel.add(chatPanel, "CHAT");
         schedulePanel = new MeetingSchedulePanel();
@@ -134,11 +140,17 @@ public class LeaderDashboardFrame extends JFrame {
         menuList.setBorder(new EmptyBorder(10, 12, 10, 12));
 
         btnNavHouseholds = createNavButton("👥  Hộ khẩu & Dân cư", true);
+        btnNavResidence = createNavButton("📋  Tạm trú / Tạm vắng", false);
+        btnNavPolls = createNavButton("📊  Khảo sát ý kiến", false);
         btnNavChat = createNavButton("💬  Giao tiếp cộng đồng", false);
         btnNavSchedule = createNavButton("📅  Đặt lịch họp", false);
         btnNavMeeting = createNavButton("📹  Họp tổ dân phố", false);
 
         menuList.add(btnNavHouseholds);
+        menuList.add(Box.createVerticalStrut(6));
+        menuList.add(btnNavResidence);
+        menuList.add(Box.createVerticalStrut(6));
+        menuList.add(btnNavPolls);
         menuList.add(Box.createVerticalStrut(6));
         menuList.add(btnNavChat);
         menuList.add(Box.createVerticalStrut(6));
@@ -190,6 +202,16 @@ public class LeaderDashboardFrame extends JFrame {
             contentCardLayout.show(contentCardPanel, "MANAGE");
             applyFilter("ALL_HOUSEHOLDS", btnFilterAll);
         });
+        btnNavResidence.addActionListener(e -> {
+            setActiveNav(btnNavResidence);
+            contentCardLayout.show(contentCardPanel, "RESIDENCE");
+            residencePanel.reloadData();
+        });
+        btnNavPolls.addActionListener(e -> {
+            setActiveNav(btnNavPolls);
+            contentCardLayout.show(contentCardPanel, "POLLS");
+            pollPanel.reloadPolls();
+        });
         btnNavChat.addActionListener(e -> {
             setActiveNav(btnNavChat);
             contentCardLayout.show(contentCardPanel, "CHAT");
@@ -236,7 +258,7 @@ public class LeaderDashboardFrame extends JFrame {
     }
 
     private void setActiveNav(JButton activeBtn) {
-        for (JButton b : new JButton[]{btnNavHouseholds, btnNavChat, btnNavSchedule, btnNavMeeting}) {
+        for (JButton b : new JButton[]{btnNavHouseholds, btnNavResidence, btnNavPolls, btnNavChat, btnNavSchedule, btnNavMeeting}) {
             styleNavButton(b, b == activeBtn);
         }
     }
@@ -503,6 +525,8 @@ public class LeaderDashboardFrame extends JFrame {
         client.sendRequest(PacketProtocol.build(PacketProtocol.FILTER_DATA, "ALL_HOUSEHOLDS"));
         schedulePanel.loadMonthSchedules();
         meetingPanel.loadMeetings();
+        residencePanel.reloadData();
+        pollPanel.reloadPolls();
     }
 
     private void applyFilter(String filterCode, JButton activePill) {
@@ -521,6 +545,19 @@ public class LeaderDashboardFrame extends JFrame {
                 case PacketProtocol.ACTION_RES -> SwingUtilities.invokeLater(() -> {
                     JOptionPane.showMessageDialog(this, parts[2]);
                 });
+                case PacketProtocol.RESIDENCES_RES -> {
+                    residencePanel.updateResidences(parts.length > 1 ? parts[1] : "");
+                }
+                case PacketProtocol.POLLS_RES -> {
+                    pollPanel.updatePolls(parts.length > 1 ? parts[1] : "");
+                }
+                case PacketProtocol.PINNED_RES -> {
+                    chatPanel.updatePinnedBanner(
+                            parts.length > 1 ? parts[1] : "",
+                            parts.length > 2 ? parts[2] : "",
+                            parts.length > 3 ? parts[3] : ""
+                    );
+                }
                 case PacketProtocol.SCHEDULES_RES -> {
                     schedulePanel.updateSchedulesFromServer(parts.length > 1 ? parts[1] : "");
                 }
