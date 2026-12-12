@@ -154,7 +154,7 @@ public class ChatPanel extends JPanel {
         titleRow.add(badgeOnline, BorderLayout.EAST);
 
         txtSearchConversation = new JTextField();
-        txtSearchConversation.putClientProperty("JTextField.placeholderText", "🔍  Nhập username tìm người nhắn tin...");
+        txtSearchConversation.putClientProperty("JTextField.placeholderText", "  Nhập username tìm người nhắn tin...");
         txtSearchConversation.setPreferredSize(new Dimension(280, 34));
         txtSearchConversation.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
         txtSearchConversation.setBorder(BorderFactory.createCompoundBorder(
@@ -369,7 +369,7 @@ public class ChatPanel extends JPanel {
         rightActions.setOpaque(false);
 
         if (isLeaderUser()) {
-            btnPinInput = new JButton("📌 Ghim");
+            btnPinInput = new JButton("⚑ Ghim");
             btnPinInput.setFont(new Font("Segoe UI", Font.BOLD, 12));
             btnPinInput.setBackground(new Color(254, 249, 195));
             btnPinInput.setForeground(new Color(133, 77, 14));
@@ -430,7 +430,7 @@ public class ChatPanel extends JPanel {
                 if (!pinnedTextCache.isEmpty()) {
                     JOptionPane.showMessageDialog(ChatPanel.this,
                             "Người ghim: " + pinnedByCache + "\nThời gian: " + pinnedAtCache + "\n\nNội dung:\n" + pinnedTextCache,
-                            "📌 Thông báo quan trọng", JOptionPane.INFORMATION_MESSAGE);
+                            "⚑ Thông báo quan trọng", JOptionPane.INFORMATION_MESSAGE);
                 }
             }
         });
@@ -465,7 +465,7 @@ public class ChatPanel extends JPanel {
             this.pinnedAtCache = pinnedAt != null ? pinnedAt : "";
             boolean show = GROUP_CHANNEL_ID.equals(selectedChannelId) && !pinnedTextCache.trim().isEmpty();
             if (show) {
-                lblPinnedContent.setText("📌 GHIM (" + pinnedByCache + " • " + pinnedAtCache + "): " + pinnedTextCache.replace("\n", " "));
+                lblPinnedContent.setText("⚑ GHIM (" + pinnedByCache + " • " + pinnedAtCache + "): " + pinnedTextCache.replace("\n", " "));
             }
             pinnedBannerPanel.setVisible(show);
         });

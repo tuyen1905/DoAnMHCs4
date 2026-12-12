@@ -113,7 +113,7 @@ public class LeaderDashboardFrame extends JFrame {
         RoundedPanel iconBox = new RoundedPanel(10, DARK_GREEN, null);
         iconBox.setPreferredSize(new Dimension(38, 38));
         iconBox.setLayout(new GridBagLayout());
-        JLabel lblIcon = new JLabel("🏢");
+        JLabel lblIcon = new JLabel("⌂");
         lblIcon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 17));
         lblIcon.setForeground(Color.WHITE);
         iconBox.add(lblIcon);
@@ -139,12 +139,12 @@ public class LeaderDashboardFrame extends JFrame {
         menuList.setOpaque(false);
         menuList.setBorder(new EmptyBorder(10, 12, 10, 12));
 
-        btnNavHouseholds = createNavButton("👥  Hộ khẩu & Dân cư", true);
-        btnNavResidence = createNavButton("📋  Tạm trú / Tạm vắng", false);
-        btnNavPolls = createNavButton("📊  Khảo sát ý kiến", false);
-        btnNavChat = createNavButton("💬  Giao tiếp cộng đồng", false);
-        btnNavSchedule = createNavButton("📅  Đặt lịch họp", false);
-        btnNavMeeting = createNavButton("📹  Họp tổ dân phố", false);
+        btnNavHouseholds = createNavButton("  Hộ khẩu & Dân cư", true);
+        btnNavResidence = createNavButton("  Tạm trú / Tạm vắng", false);
+        btnNavPolls = createNavButton("  Khảo sát ý kiến", false);
+        btnNavChat = createNavButton("  Giao tiếp cộng đồng", false);
+        btnNavSchedule = createNavButton("  Đặt lịch họp", false);
+        btnNavMeeting = createNavButton("  Họp tổ dân phố", false);
 
         menuList.add(btnNavHouseholds);
         menuList.add(Box.createVerticalStrut(6));
@@ -326,7 +326,7 @@ public class LeaderDashboardFrame extends JFrame {
         pillGroup.add(btnFilterPoor);
 
         txtSearch = new JTextField(18);
-        txtSearch.putClientProperty("JTextField.placeholderText", "🔍  Tìm tên, số CCCD, mã hộ...");
+        txtSearch.putClientProperty("JTextField.placeholderText", "  Tìm tên, số CCCD, mã hộ...");
         txtSearch.setPreferredSize(new Dimension(220, 32));
         txtSearch.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BORDER_GRAY, 1, true),

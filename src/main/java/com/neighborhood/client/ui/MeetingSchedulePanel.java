@@ -121,7 +121,7 @@ public class MeetingSchedulePanel extends JPanel {
         JButton btnNextMonth = createMiniNavButton("▶");
 
         String todayStr = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM"));
-        lblCalendarMonthTitle = new JLabel("📅  Tháng " + currentYearMonth.getMonthValue() + " năm " + currentYearMonth.getYear() + "  (Hôm nay: " + todayStr + ")");
+        lblCalendarMonthTitle = new JLabel("  Tháng " + currentYearMonth.getMonthValue() + " năm " + currentYearMonth.getYear() + "  (Hôm nay: " + todayStr + ")");
         lblCalendarMonthTitle.setFont(new Font("Segoe UI", Font.BOLD, 15));
         lblCalendarMonthTitle.setForeground(TEXT_DARK);
 
@@ -196,7 +196,7 @@ public class MeetingSchedulePanel extends JPanel {
         currentYearMonth = currentYearMonth.plusMonths(delta);
         lblMainHeaderTitle.setText(formatMainHeader(currentYearMonth));
         String todayStr = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM"));
-        lblCalendarMonthTitle.setText("📅  Tháng " + currentYearMonth.getMonthValue() + " năm " + currentYearMonth.getYear() + "  (Hôm nay: " + todayStr + ")");
+        lblCalendarMonthTitle.setText("  Tháng " + currentYearMonth.getMonthValue() + " năm " + currentYearMonth.getYear() + "  (Hôm nay: " + todayStr + ")");
         loadMonthSchedules();
         renderCalendarGrid();
         renderMonthlyScheduleList();
@@ -252,7 +252,7 @@ public class MeetingSchedulePanel extends JPanel {
             topDayRow.add(lblDayNum, BorderLayout.WEST);
 
             if (hasSchedule) {
-                JLabel lblCalIcon = new JLabel("📅");
+                JLabel lblCalIcon = new JLabel("▦");
                 lblCalIcon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 11));
                 topDayRow.add(lblCalIcon, BorderLayout.EAST);
             }

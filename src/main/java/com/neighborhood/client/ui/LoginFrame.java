@@ -86,7 +86,7 @@ public class LoginFrame extends JFrame {
         JPanel iconBox = new RoundedPanel(10, new Color(24, 86, 54), new Color(60, 130, 92));
         iconBox.setPreferredSize(new Dimension(38, 38));
         iconBox.setLayout(new GridBagLayout());
-        JLabel lblIcon = new JLabel("🏢");
+        JLabel lblIcon = new JLabel("⌂");
         lblIcon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 18));
         lblIcon.setForeground(Color.WHITE);
         iconBox.add(lblIcon);
@@ -302,7 +302,7 @@ public class LoginFrame extends JFrame {
         p.add(createHelperText("Tài khoản Thôn trưởng hoặc đại diện hộ gia đình"));
         p.add(Box.createVerticalStrut(14));
 
-        p.add(createLabeledInput("Mật khẩu", "🔒  Nhập mật khẩu của bạn", txtLoginPass));
+        p.add(createLabeledInput("Mật khẩu", "  Nhập mật khẩu của bạn", txtLoginPass));
         p.add(createHelperText("Mật khẩu mặc định tài khoản mẫu: 123456"));
         p.add(Box.createVerticalStrut(24));
 
@@ -339,11 +339,11 @@ public class LoginFrame extends JFrame {
         p.add(title);
         p.add(subtitle);
 
-        p.add(createLabeledInput("Mã số hộ khẩu (Household ID)", "🪪  Ví dụ: HK004", txtRegHouseholdId));
+        p.add(createLabeledInput("Mã số hộ khẩu (Household ID)", "  Ví dụ: HK004", txtRegHouseholdId));
         p.add(createHelperText("Mã định danh sổ hộ khẩu (HK001, HK002...)"));
         p.add(Box.createVerticalStrut(10));
 
-        p.add(createLabeledInput("Tên đăng nhập", "👤  Ví dụ: hk004_tranthilan", txtRegUser));
+        p.add(createLabeledInput("Tên đăng nhập", "  Ví dụ: hk004_tranthilan", txtRegUser));
         p.add(createHelperText("Viết liền không dấu, duy nhất trên hệ thống"));
         p.add(Box.createVerticalStrut(10));
 

@@ -91,7 +91,7 @@ public class LeaderMeetingPanel extends JPanel {
         inputGroup.add(Box.createVerticalStrut(6));
         inputGroup.add(txtRoomName);
 
-        JButton btnCreateRoom = new JButton("📹  Tạo phòng & Mời họp");
+        JButton btnCreateRoom = new JButton("  Tạo phòng & Mời họp");
         btnCreateRoom.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnCreateRoom.setBackground(DARK_GREEN);
         btnCreateRoom.setForeground(Color.WHITE);

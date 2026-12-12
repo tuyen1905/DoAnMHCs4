@@ -58,6 +58,12 @@ public class ClientSocketManager {
             try {
                 String line;
                 while (connected && (line = streamIn.readLine()) != null) {
+                    String[] parts = PacketProtocol.parse(line);
+                    if (parts.length > 0 && PacketProtocol.END_MEETING.equals(parts[0])) {
+                        String endedRoomId = parts.length > 1 ? parts[1] : "";
+                        com.neighborhood.client.ui.MeetingRoomFrame.handleMeetingEndedByHost(endedRoomId);
+                        continue;
+                    }
                     if (messageListener != null) {
                         messageListener.accept(line);
                     }

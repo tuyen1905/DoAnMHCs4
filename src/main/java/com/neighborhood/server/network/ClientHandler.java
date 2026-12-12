@@ -271,6 +271,7 @@ public class ClientHandler extends Thread {
                 if (parts.length > 1) {
                     int roomId = Integer.parseInt(parts[1]);
                     scheduleDAO.endRoom(roomId);
+                    server.broadcastAll(PacketProtocol.build(PacketProtocol.END_MEETING, String.valueOf(roomId)));
                     server.broadcastAll(PacketProtocol.build(PacketProtocol.MEETINGS_RES, scheduleDAO.getAllRooms()));
                 }
             }

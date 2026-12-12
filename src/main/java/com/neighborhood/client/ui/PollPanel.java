@@ -84,7 +84,7 @@ public class PollPanel extends JPanel {
                 new EmptyBorder(16, 18, 16, 18)
         ));
 
-        JLabel lblTop = new JLabel("📊 Tạo cuộc khảo sát ý kiến mới");
+        JLabel lblTop = new JLabel(" Tạo cuộc khảo sát ý kiến mới");
         lblTop.setFont(new Font("Segoe UI", Font.BOLD, 14));
         lblTop.setForeground(TEXT_DARK);
 

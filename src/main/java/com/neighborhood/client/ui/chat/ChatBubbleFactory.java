@@ -70,7 +70,7 @@ public class ChatBubbleFactory {
         textBubble.add(lblContent, BorderLayout.CENTER);
 
         if (allowPin && onPinRequested != null) {
-            JLabel lblPinIcon = new JLabel("📌");
+            JLabel lblPinIcon = new JLabel("⚑");
             lblPinIcon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 12));
             lblPinIcon.setForeground(isMine ? new Color(253, 224, 71) : TEXT_MUTED);
             lblPinIcon.setCursor(new Cursor(Cursor.HAND_CURSOR));
@@ -101,7 +101,7 @@ public class ChatBubbleFactory {
         btnPlay.setFocusPainted(false);
         btnPlay.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnPlay.addActionListener(e -> {
-            btnPlay.setText("🔊");
+            btnPlay.setText("♪");
             new Thread(() -> {
                 AudioRecorderHelper.playBase64Audio(msg.base64Data);
                 SwingUtilities.invokeLater(() -> btnPlay.setText("▶"));
