@@ -15,31 +15,44 @@ public class CommunityFeatureDAO {
     public boolean submitResidence(String hkId, String type, String fullName, String cccd,
                                    String dob, String fromDate, String toDate, String addr, String reason) {
         String sql = "INSERT INTO residence_registrations " +
-                "(household_id, reg_type, full_name, citizen_id, dob, from_date, to_date, address_detail, reason) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                "(household_id, reg_type, full_name, citizen_id, dob, from_date, to_date, address_detail, reason, status) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING')";
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, hkId);
-            ps.setString(2, type);
-            ps.setString(3, fullName);
-            ps.setString(4, cccd);
-            ps.setString(5, dob);
-            ps.setString(6, fromDate);
-            ps.setString(7, toDate);
-            ps.setString(8, addr);
-            ps.setString(9, reason);
+
+            // 1. Xử lý mã hộ khẩu: nếu trống thì set NULL để tránh lỗi khóa ngoại chuỗi rỗng
+            if (hkId == null || hkId.trim().isEmpty()) {
+                ps.setNull(1, java.sql.Types.VARCHAR);
+            } else {
+                ps.setString(1, hkId.trim());
+            }
+
+            // 2. Chuẩn hóa loại khai báo về đúng ENUM('TAM_TRU', 'TAM_VANG') của MySQL
+            String cleanType = (type != null && (type.toUpperCase().contains("VANG") || type.toLowerCase().contains("vắng")))
+                    ? "TAM_VANG"
+                    : "TAM_TRU";
+            ps.setString(2, cleanType);
+
+            ps.setString(3, fullName != null ? fullName.trim() : "");
+            ps.setString(4, cccd != null ? cccd.trim() : "");
+            ps.setString(5, dob != null ? dob.trim() : "");
+            ps.setString(6, fromDate != null ? fromDate.trim() : "");
+            ps.setString(7, toDate != null ? toDate.trim() : "");
+            ps.setString(8, addr != null ? addr.trim() : "");
+            ps.setString(9, reason != null ? reason.trim() : "");
+
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
+            System.err.println("[SQL ERROR - submitResidence]: " + e.getMessage());
             e.printStackTrace();
             return false;
         }
     }
-
     public String getResidences(String filterHouseholdId) {
         StringBuilder sb = new StringBuilder();
         String sql = (filterHouseholdId == null || filterHouseholdId.isEmpty())
-                ? "SELECT id, household_id, citizen_name, citizen_cccd, reg_type, from_date, to_date, address_detail, reason, status, created_at FROM residence_registrations ORDER BY id DESC"
-                : "SELECT id, household_id, citizen_name, citizen_cccd, reg_type, from_date, to_date, address_detail, reason, status, created_at FROM residence_registrations WHERE household_id = ? ORDER BY id DESC";
+                ? "SELECT reg_id, household_id, reg_type, full_name, citizen_id, dob, from_date, to_date, address_detail, reason, status, leader_note, created_at FROM residence_registrations ORDER BY reg_id DESC"
+                : "SELECT reg_id, household_id, reg_type, full_name, citizen_id, dob, from_date, to_date, address_detail, reason, status, leader_note, created_at FROM residence_registrations WHERE household_id = ? ORDER BY reg_id DESC";
 
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -49,17 +62,23 @@ public class CommunityFeatureDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     if (sb.length() > 0) sb.append(PacketProtocol.ROW_SEP);
-                    sb.append(rs.getInt("id")).append(PacketProtocol.COL_SEP)
+                    String dob = rs.getString("dob");
+                    String leaderNote = rs.getString("leader_note");
+                    String createdAt = rs.getString("created_at");
+
+                    sb.append(rs.getInt("reg_id")).append(PacketProtocol.COL_SEP)
                             .append(rs.getString("household_id")).append(PacketProtocol.COL_SEP)
-                            .append(rs.getString("citizen_name")).append(PacketProtocol.COL_SEP)
-                            .append(rs.getString("citizen_cccd")).append(PacketProtocol.COL_SEP)
                             .append(rs.getString("reg_type")).append(PacketProtocol.COL_SEP)
+                            .append(rs.getString("full_name")).append(PacketProtocol.COL_SEP)
+                            .append(rs.getString("citizen_id")).append(PacketProtocol.COL_SEP)
+                            .append(dob != null ? dob : "").append(PacketProtocol.COL_SEP)
                             .append(rs.getString("from_date")).append(PacketProtocol.COL_SEP)
                             .append(rs.getString("to_date")).append(PacketProtocol.COL_SEP)
                             .append(rs.getString("address_detail")).append(PacketProtocol.COL_SEP)
                             .append(rs.getString("reason")).append(PacketProtocol.COL_SEP)
                             .append(rs.getString("status")).append(PacketProtocol.COL_SEP)
-                            .append(rs.getString("created_at"));
+                            .append(leaderNote != null ? leaderNote : "").append(PacketProtocol.COL_SEP)
+                            .append(createdAt != null ? createdAt : "");
                 }
             }
         } catch (SQLException e) {

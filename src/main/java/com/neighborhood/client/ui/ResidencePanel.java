@@ -89,7 +89,7 @@ public class ResidencePanel extends JPanel {
         rightActions.add(btnRefresh);
 
         if (!isLeader) {
-            JButton btnNewRequest = new JButton("➕  Gửi khai báo mới");
+            JButton btnNewRequest = new JButton("  Gửi khai báo mới");
             btnNewRequest.setFont(new Font("Segoe UI", Font.BOLD, 12));
             btnNewRequest.setBackground(DARK_GREEN);
             btnNewRequest.setForeground(Color.WHITE);
@@ -120,8 +120,8 @@ public class ResidencePanel extends JPanel {
         lblListTitle.setForeground(TEXT_DARK);
 
         JLabel lblHint = new JLabel(isLeader
-                ? "💡 Bấm đúp vào một dòng để xem chi tiết phiếu báo cáo & Duyệt / Không duyệt"
-                : "💡 Bấm đúp vào dòng bất kỳ để xem lại chi tiết đơn đã gửi");
+                ? " Bấm đúp vào một dòng để xem chi tiết phiếu báo cáo & Duyệt / Không duyệt"
+                : " Bấm đúp vào dòng bất kỳ để xem lại chi tiết đơn đã gửi");
         lblHint.setFont(new Font("Segoe UI", Font.ITALIC, 12));
         lblHint.setForeground(new Color(15, 118, 68));
 

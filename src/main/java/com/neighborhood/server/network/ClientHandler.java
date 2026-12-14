@@ -124,7 +124,7 @@ public class ClientHandler extends Thread {
                 boolean ok = scheduleDAO.insertSchedule(dateStr, startTime, format, title, agenda, creator);
                 if (ok) {
                     // Tự động gửi thông báo vào nhóm chung Tổ dân phố cho bà con nắm lịch
-                    String notifyMsg = "📅 THÔNG BÁO LỊCH HỌP MỚI: \"" + title + "\" vào lúc " + startTime + " ngày " + dateStr + " (" + format + ").";
+                    String notifyMsg = " THÔNG BÁO LỊCH HỌP MỚI: \"" + title + "\" vào lúc " + startTime + " ngày " + dateStr + " (" + format + ").";
                     String nowTime = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
                     messageDAO.saveRichMessage(creator, null, "GROUP", notifyMsg, null, null, nowTime);
                     server.broadcastAll(PacketProtocol.build(PacketProtocol.CHAT_GROUP, creator, nowTime, notifyMsg));
@@ -292,15 +292,28 @@ public class ClientHandler extends Thread {
 
             // --- 1. TẠM TRÚ / TẠM VẮNG ---
             case PacketProtocol.SUBMIT_RESIDENCE -> {
-                if (parts.length >= 10) {
-                    boolean ok = featureDAO.submitResidence(
-                            parts[1], parts[2], parts[3], parts[4], parts[5], parts[6], parts[7], parts[8], parts[9]
-                    );
-                    sendMessage(PacketProtocol.build(PacketProtocol.ACTION_RES, ok ? "OK" : "ERR",
-                            ok ? "Đã gửi tờ khai Tạm trú/Tạm vắng tới Tổ trưởng chờ phê duyệt!" : "Lỗi lưu tờ khai!"));
-                    if (ok) {
-                        server.broadcastAll(PacketProtocol.build(PacketProtocol.RESIDENCES_RES, featureDAO.getResidences("")));
-                    }
+                String hkId     = parts.length > 1 ? parts[1] : "";
+                String regType  = parts.length > 2 ? parts[2] : "TAM_TRU";
+                String fullName = parts.length > 3 ? parts[3] : "";
+                String cccd     = parts.length > 4 ? parts[4] : "";
+                String dob      = parts.length > 5 ? parts[5] : "";
+                String fromDate = parts.length > 6 ? parts[6] : "";
+                String toDate   = parts.length > 7 ? parts[7] : "";
+                String addr     = parts.length > 8 ? parts[8] : "";
+                String reason   = parts.length > 9 ? parts[9] : "";
+
+                if (fullName.trim().isEmpty() || cccd.trim().isEmpty()) {
+                    sendMessage(PacketProtocol.build(PacketProtocol.ACTION_RES, "ERR",
+                            "Vui lòng nhập đầy đủ Họ tên và số CCCD!"));
+                    break;
+                }
+
+                boolean ok = featureDAO.submitResidence(hkId, regType, fullName, cccd, dob, fromDate, toDate, addr, reason);
+                sendMessage(PacketProtocol.build(PacketProtocol.ACTION_RES, ok ? "OK" : "ERR",
+                        ok ? "Đã gửi tờ khai Tạm trú/Tạm vắng tới Tổ trưởng chờ phê duyệt!"
+                                : "Lỗi lưu tờ khai (Kiểm tra lại Mã hộ khẩu hoặc kết nối CSDL)!"));
+                if (ok) {
+                    server.broadcastAll(PacketProtocol.build(PacketProtocol.RESIDENCES_RES, featureDAO.getResidences("")));
                 }
             }
 

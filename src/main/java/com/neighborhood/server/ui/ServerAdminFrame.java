@@ -22,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 
 public class ServerAdminFrame extends JFrame {
-    // Bảng màu Dark Mode đồng bộ với thiết kế
     private static final Color BG_DARK = new Color(24, 26, 27);
     private static final Color CARD_BG = new Color(32, 35, 37);
     private static final Color ROW_ALT_BG = new Color(28, 30, 32);
